@@ -1,0 +1,2 @@
+#!/bin/sh
+case $1 in get) cat "$W/$3" ;; put) echo "$3=$4" >> "$W/puts"; [ -e "$W/refuse" ] || echo "$4" > "$W/$3" ;; esac

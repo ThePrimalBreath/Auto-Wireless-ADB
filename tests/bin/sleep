@@ -1,0 +1,4 @@
+#!/bin/sh
+# waits are shortened, only the listener restart keeps a short pause
+[ "$1" = 30 ] && PATH=/usr/bin:/bin && export PATH && exec sleep 0.3
+exit 0

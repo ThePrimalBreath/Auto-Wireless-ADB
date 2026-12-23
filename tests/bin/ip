@@ -1,0 +1,10 @@
+#!/bin/sh
+# plays the events a test adds; "ipdies" makes it stop once, like a listener that quits
+n=$(cat "$W/played" 2>/dev/null || echo 0)
+PATH=/usr/bin:/bin; export PATH
+while [ ! -e "$W/stop" ]; do
+  if [ -e "$W/ipdies" ]; then rm -f "$W/ipdies"; exit 0; fi
+  t=$(wc -l < "$W/events")
+  if [ "$t" -gt "$n" ]; then sed -n "$((n+1)),${t}p" "$W/events"; n=$t; echo "$n" > "$W/played"; fi
+  sleep 0.2
+done

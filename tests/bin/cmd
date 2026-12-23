@@ -1,0 +1,3 @@
+#!/bin/sh
+# "late" makes the first answer after roaming come too early
+if [ -e "$W/late" ]; then rm -f "$W/late"; echo "Wifi is not connected"; else cat "$W/status"; fi

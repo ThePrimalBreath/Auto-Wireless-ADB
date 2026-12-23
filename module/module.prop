@@ -1,0 +1,7 @@
+id=wifi_adb_auto
+name=Auto Wireless ADB
+version=v1.2
+versionCode=3
+author=Primal Breath
+description=Turns on wireless debugging when you join a Wi-Fi network you have already allowed for it. Ignores all other networks.
+updateJson=https://raw.githubusercontent.com/ThePrimalBreath/Auto-Wireless-ADB/main/update.json

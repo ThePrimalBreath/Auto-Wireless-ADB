@@ -1,0 +1,35 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check versions agree
+        run: |
+          prop=$(sed -n 's/^version=//p' module/module.prop)
+          json=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' update.json)
+          code_prop=$(sed -n 's/^versionCode=//p' module/module.prop)
+          code_json=$(sed -n 's/.*"versionCode": *\([0-9]*\).*/\1/p' update.json)
+          echo "tag=$GITHUB_REF_NAME prop=$prop json=$json codes=$code_prop/$code_json"
+          [ "$GITHUB_REF_NAME" = "$prop" ] && [ "$prop" = "$json" ] && [ "$code_prop" = "$code_json" ]
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq mksh && sh tests/run.sh mksh
+      - run: python3 tools/build.py
+      - name: Check the zip named in update.json was built
+        run: |
+          zip=$(sed -n 's#.*"zipUrl": *"[^"]*/\([^"/]*\.zip\)".*#\1#p' update.json)
+          test -f "dist/$zip"
+          cd dist && sha256sum "$zip" > "$zip.sha256"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # never replace a release people may already have downloaded
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "::error::$GITHUB_REF_NAME is already released. Use a new version."; exit 1; fi
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## \[/{on=index($0,"[" v "]")} on&&!/^## \[/' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" dist/auto-wireless-adb-*.zip dist/*.sha256 --title "Auto Wireless ADB $GITHUB_REF_NAME" --notes-file notes.md --latest
