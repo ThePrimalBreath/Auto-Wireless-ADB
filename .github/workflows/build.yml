@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq mksh shellcheck
       - name: Lint
         run: shellcheck -s sh -e SC2034 module/*.sh tests/run.sh tests/bin/*
@@ -18,7 +18,7 @@ jobs:
       - name: Test in mksh, the shell Android uses
         run: sh tests/run.sh mksh
       - run: python3 tools/build.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: auto-wireless-adb
           path: dist/*.zip
